@@ -6,6 +6,7 @@ import { DatosCompraSoloLectura } from '@/components/shared/DatosCompraSoloLectu
 import { TablaResumenItems } from '@/components/shared/TablaResumenItems';
 import { useAsync } from '@/hooks/useAsync';
 import { ordenRepositorio } from '@/services';
+import { describirDescuento } from '@/utils/carrito';
 import { formatearFecha, formatearMoneda, formatearRun } from '@/utils/formato';
 
 export function DetalleOrdenPage() {
@@ -44,7 +45,7 @@ export function DetalleOrdenPage() {
         />
         <div className="text-end mt-3">
           <p className="mb-1">Subtotal: {formatearMoneda(orden.subtotal)}</p>
-          {orden.descuento > 0 && <p className="mb-1 text-success">Descuento ({orden.cupon}): -{formatearMoneda(orden.descuento)}</p>}
+          {orden.descuento > 0 && <p className="mb-1 text-success">Descuento ({describirDescuento(orden.tipoDescuento, orden.cupon)}): -{formatearMoneda(orden.descuento)}</p>}
           <p className="h5 fw-bold">Total: {formatearMoneda(orden.total)}</p>
         </div>
       </div>

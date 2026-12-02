@@ -7,6 +7,12 @@ import type { OrdenRepositorio } from './contratos/OrdenRepositorio';
 import type { PagoRepositorio } from './contratos/PagoRepositorio';
 import type { ProductoRepositorio } from './contratos/ProductoRepositorio';
 import type { UsuarioRepositorio } from './contratos/UsuarioRepositorio';
+import { authHttp } from './http/authHttp';
+import { categoriaHttp } from './http/categoriaHttp';
+import { ordenHttp } from './http/ordenHttp';
+import { pagoHttp } from './http/pagoHttp';
+import { productoHttp } from './http/productoHttp';
+import { usuarioHttp } from './http/usuarioHttp';
 import { authLocal } from './local/authLocal';
 import { carritoLocal } from './local/carritoLocal';
 import { categoriaLocal } from './local/categoriaLocal';
@@ -16,21 +22,19 @@ import { pagoLocal } from './local/pagoLocal';
 import { productoLocal } from './local/productoLocal';
 import { usuarioLocal } from './local/usuarioLocal';
 
-if (entorno.modoDatos === 'http') {
-  console.warn(
-    '[services] VITE_MODO_DATOS=http, pero aún no hay repositorios HTTP implementados: se usan los locales.',
-  );
-}
+const usarBackend = entorno.modoDatos === 'http';
 
-// Único punto para obtener datos.
-export const productoRepositorio: ProductoRepositorio = productoLocal;
-export const categoriaRepositorio: CategoriaRepositorio = categoriaLocal;
-export const usuarioRepositorio: UsuarioRepositorio = usuarioLocal;
-export const authRepositorio: AuthRepositorio = authLocal;
-export const ordenRepositorio: OrdenRepositorio = ordenLocal;
-export const pagoRepositorio: PagoRepositorio = pagoLocal;
-export const contactoRepositorio: ContactoRepositorio = contactoLocal;
+// Único punto donde se decide de dónde salen los datos. Los componentes no saben si hay backend.
+export const productoRepositorio: ProductoRepositorio = usarBackend ? productoHttp : productoLocal;
+export const categoriaRepositorio: CategoriaRepositorio = usarBackend ? categoriaHttp : categoriaLocal;
+export const usuarioRepositorio: UsuarioRepositorio = usarBackend ? usuarioHttp : usuarioLocal;
+export const authRepositorio: AuthRepositorio = usarBackend ? authHttp : authLocal;
+export const ordenRepositorio: OrdenRepositorio = usarBackend ? ordenHttp : ordenLocal;
+export const pagoRepositorio: PagoRepositorio = usarBackend ? pagoHttp : pagoLocal;
+
+// El carrito es estado del navegador y los mensajes de contacto no forman parte del modelo de datos del backend.
 export const carritoRepositorio: CarritoRepositorio = carritoLocal;
+export const contactoRepositorio: ContactoRepositorio = contactoLocal;
 
 export { ErrorApi, mensajeDeError } from './http/errores';
 export { EVENTO_SESION_EXPIRADA } from './sesionAlmacen';

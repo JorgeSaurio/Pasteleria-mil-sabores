@@ -5,6 +5,7 @@ import { formatearMoneda } from '@/utils/formato';
 interface ResumenCompraProps {
   subtotal: number;
   descuento: number;
+  etiquetaDescuento?: string;
   total: number;
   textoAccion: string;
   onAccion: () => void;
@@ -15,6 +16,7 @@ interface ResumenCompraProps {
 export function ResumenCompra({
   subtotal,
   descuento,
+  etiquetaDescuento = '',
   total,
   textoAccion,
   onAccion,
@@ -30,7 +32,7 @@ export function ResumenCompra({
       </div>
       {descuento > 0 && (
         <div className="d-flex justify-content-between mb-2 text-success">
-          <span>Descuento aplicado</span>
+          <span>Descuento {etiquetaDescuento || 'aplicado'}</span>
           <span>-{formatearMoneda(descuento)}</span>
         </div>
       )}

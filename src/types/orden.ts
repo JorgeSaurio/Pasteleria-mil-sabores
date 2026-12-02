@@ -4,6 +4,8 @@ export type EstadoOrden = 'pagada' | 'rechazada';
 
 export type MedioPago = 'tarjeta' | 'transferencia' | 'prueba-rechazo';
 
+export type TipoDescuento = 'cupon' | 'edad';
+
 export interface ItemOrden {
   productoId: string;
   nombre: string;
@@ -35,6 +37,7 @@ export interface Orden {
   envio: DireccionEnvio;
   items: ItemOrden[];
   cupon?: string;
+  tipoDescuento?: TipoDescuento;
   subtotal: number;
   descuento: number;
   total: number;
