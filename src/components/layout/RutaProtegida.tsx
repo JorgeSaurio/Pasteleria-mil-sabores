@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Cargando } from '@/components/shared/Cargando';
 import { useAuth } from '@/hooks/useAuth';
 import type { Rol } from '@/types';
@@ -23,7 +23,10 @@ export function RutaProtegida({ rolesPermitidos, children }: RutaProtegidaProps)
       <div className="container py-5">
         <div className="alert alert-warning text-center">
           <h1 className="h4">Acceso denegado</h1>
-          <p className="mb-0">Tu rol ({usuario.rol}) no tiene permiso para ver esta sección.</p>
+          <p>Tu rol ({usuario.rol}) no tiene permiso para ver esta sección.</p>
+          <Link to={usuario.rol === 'Cliente' ? '/' : '/admin'} className="btn btn-dark btn-sm">
+            {usuario.rol === 'Cliente' ? 'Volver a la tienda' : 'Volver al panel'}
+          </Link>
         </div>
       </div>
     );

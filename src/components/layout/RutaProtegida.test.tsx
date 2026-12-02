@@ -24,3 +24,23 @@ test('debería redirigir a /login cuando no hay sesión iniciada', () => {
   expect(screen.getByText('Pantalla de login')).toBeInTheDocument();
   expect(screen.queryByText('Contenido privado')).not.toBeInTheDocument();
 });
+
+test('debería negar el acceso a un rol sin permiso y ofrecer volver a la tienda', () => {
+  renderConContextos(
+    <RutaProtegida rolesPermitidos={['Administrador', 'Vendedor']}>
+      <p>Contenido privado</p>
+    </RutaProtegida>,
+    {
+      ruta: '/admin',
+      auth: {
+        estado: 'autenticado',
+        usuario: { run: '1', nombre: 'Pedro', apellidos: 'G', email: 'c@gmail.com', region: 'RM', comuna: 'Stgo', direccion: 'x', rol: 'Cliente' },
+        tieneRol: () => false,
+      },
+    },
+  );
+
+  expect(screen.getByRole('heading', { name: 'Acceso denegado' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Volver a la tienda' })).toHaveAttribute('href', '/');
+  expect(screen.queryByText('Contenido privado')).not.toBeInTheDocument();
+});
