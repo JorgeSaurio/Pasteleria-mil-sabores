@@ -37,6 +37,7 @@ export function crearCarritoFalso(valores: Partial<CarritoContextValor> = {}): C
     cargandoLineas: false,
     totalItems: 0,
     cupon: null,
+    tipoDescuento: null,
     subtotal: 0,
     descuento: 0,
     total: 0,

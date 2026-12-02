@@ -22,6 +22,6 @@ test('debería mostrar el encabezado recibido, el descuento con su cupón y el t
   render(<DetalleOrdenCliente orden={orden} encabezado={<h1>Compra exitosa</h1>} etiquetaTotal="Total pagado" />);
 
   expect(screen.getByRole('heading', { name: 'Compra exitosa' })).toBeInTheDocument();
-  expect(screen.getByText('Descuento FELICES50: -$4.500')).toBeInTheDocument();
+  expect(screen.getByText('Descuento cupón FELICES50: -$4.500')).toBeInTheDocument();
   expect(screen.getByText('Total pagado: $40.500')).toBeInTheDocument();
 });
