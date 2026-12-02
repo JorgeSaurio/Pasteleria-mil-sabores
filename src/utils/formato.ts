@@ -22,6 +22,10 @@ export function normalizarTexto(texto: string): string {
     .trim();
 }
 
+export function contarOrdenesPagadas(cantidad: number): string {
+  return `${cantidad} ${cantidad === 1 ? 'orden pagada' : 'órdenes pagadas'}`;
+}
+
 export function formatearRun(run: string): string {
   const limpio = (run ?? '').replace(/[^0-9kK]/g, '').toUpperCase();
   if (limpio.length < 2) return limpio;
