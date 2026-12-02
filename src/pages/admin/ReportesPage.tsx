@@ -4,7 +4,7 @@ import { Alerta } from '@/components/shared/Alerta';
 import { Cargando } from '@/components/shared/Cargando';
 import { useAsync } from '@/hooks/useAsync';
 import { categoriaRepositorio, ordenRepositorio, productoRepositorio } from '@/services';
-import { formatearMoneda } from '@/utils/formato';
+import { contarOrdenesPagadas, formatearMoneda } from '@/utils/formato';
 
 export function ReportesPage() {
   const { datos, cargando, error } = useAsync(async () => {
@@ -54,7 +54,7 @@ export function ReportesPage() {
       {datos && (
         <>
           <div className="row g-3 mb-4">
-            <div className="col-sm-6 col-xl-3"><StatCard titulo="Ventas totales" valor={formatearMoneda(datos.ventas)} detalle={`${datos.pagadas} órdenes pagadas`} /></div>
+            <div className="col-sm-6 col-xl-3"><StatCard titulo="Ventas totales" valor={formatearMoneda(datos.ventas)} detalle={contarOrdenesPagadas(datos.pagadas)} /></div>
             <div className="col-sm-6 col-xl-3"><StatCard titulo="Ticket promedio" valor={formatearMoneda(datos.ticketPromedio)} detalle="Por orden pagada" variante="success" /></div>
             <div className="col-sm-6 col-xl-3"><StatCard titulo="Pagos rechazados" valor={datos.rechazadas} detalle="Órdenes no concretadas" variante="danger" /></div>
             <div className="col-sm-6 col-xl-3"><StatCard titulo="Tasa de rechazo" valor={`${datos.tasaRechazo}%`} detalle="Sobre el total de intentos" variante="warning" /></div>

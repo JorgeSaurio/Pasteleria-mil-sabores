@@ -7,10 +7,11 @@ import { formatearMoneda } from '@/utils/formato';
 interface TablaProductosAdminProps {
   productos: Producto[];
   categorias: Categoria[];
+  puedeEditar?: boolean;
   onEliminar?: (producto: Producto) => void;
 }
 
-export function TablaProductosAdmin({ productos, categorias, onEliminar }: TablaProductosAdminProps) {
+export function TablaProductosAdmin({ productos, categorias, puedeEditar = false, onEliminar }: TablaProductosAdminProps) {
   const nombreCategoria = new Map(categorias.map((c) => [c.id, c.nombre]));
 
   return (
@@ -56,10 +57,15 @@ export function TablaProductosAdmin({ productos, categorias, onEliminar }: Tabla
                 </td>
                 <td>{p.stockCritico} un.</td>
                 <td className="text-end text-nowrap">
-                  <Link to={`/admin/productos/${p.id}/editar`} className="btn btn-sm btn-outline-primary me-1">
-                    Editar
+                  <Link to={`/admin/productos/${encodeURIComponent(p.id)}`} className="btn btn-sm btn-outline-secondary me-1" aria-label={`Ver ${p.nombre}`}>
+                    Ver
                   </Link>
-                  {onEliminar && (
+                  {puedeEditar && (
+                    <Link to={`/admin/productos/${encodeURIComponent(p.id)}/editar`} className="btn btn-sm btn-outline-primary me-1">
+                      Editar
+                    </Link>
+                  )}
+                  {puedeEditar && onEliminar && (
                     <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onEliminar(p)}>
                       Eliminar
                     </button>

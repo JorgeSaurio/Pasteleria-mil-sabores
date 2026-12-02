@@ -18,7 +18,7 @@ export function ProductosCriticosPage() {
       {cargando && <Cargando />}
       <Alerta mensaje={error} />
       {datos && datos[0].length === 0 && <EstadoVacio titulo="Todo en orden" mensaje="No hay productos en stock crítico." />}
-      {datos && datos[0].length > 0 && <TablaProductosAdmin productos={datos[0]} categorias={datos[1]} />}
+      {datos && datos[0].length > 0 && <TablaProductosAdmin productos={datos[0]} categorias={datos[1]} puedeEditar />}
     </>
   );
 }

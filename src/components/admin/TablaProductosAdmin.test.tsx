@@ -19,7 +19,12 @@ test('debería marcar el stock crítico y entregar el producto a onEliminar', as
   };
   const alEliminar = vi.fn();
   renderConRouter(
-    <TablaProductosAdmin productos={[producto]} categorias={[{ id: 'TC', nombre: 'Tortas Cuadradas' }]} onEliminar={alEliminar} />,
+    <TablaProductosAdmin
+      productos={[producto]}
+      categorias={[{ id: 'TC', nombre: 'Tortas Cuadradas' }]}
+      puedeEditar
+      onEliminar={alEliminar}
+    />,
   );
   const fila = screen.getByRole('row', { name: /TC001/ });
 
