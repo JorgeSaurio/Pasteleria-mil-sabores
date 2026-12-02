@@ -14,7 +14,7 @@ export function PerfilPage() {
   const guardar = async (datos: UsuarioNuevo) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { run, rol, password, ...cambios } = datos;
-    const resultado = await usuarioRepositorio.actualizar(usuario.run, { ...cambios, password: password || undefined });
+    const resultado = await usuarioRepositorio.actualizarPerfil(usuario.run, { ...cambios, password: password || undefined });
     if (resultado.ok && resultado.dato) {
       actualizarUsuario(resultado.dato);
       notificar('Perfil actualizado.');

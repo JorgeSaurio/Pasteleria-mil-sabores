@@ -8,6 +8,7 @@ import { EstadoVacio } from '@/components/shared/EstadoVacio';
 import { ModalConfirmacion } from '@/components/shared/ModalConfirmacion';
 import { Paginacion } from '@/components/shared/Paginacion';
 import { useAsync } from '@/hooks/useAsync';
+import { useAuth } from '@/hooks/useAuth';
 import { useNotificacion } from '@/hooks/useNotificacion';
 import { categoriaRepositorio, productoRepositorio } from '@/services';
 import type { Producto } from '@/types';
@@ -20,6 +21,7 @@ export function ProductosAdminPage() {
   const busqueda = parametros.get('q') ?? '';
   const [aEliminar, setAEliminar] = useState<Producto | null>(null);
   const { notificar } = useNotificacion();
+  const esAdmin = useAuth().tieneRol('Administrador');
 
   const categorias = useAsync(() => categoriaRepositorio.listar(), []);
   const productos = useAsync(
@@ -40,9 +42,11 @@ export function ProductosAdminPage() {
       <EncabezadoAdmin
         titulo="Inventario de productos"
         acciones={
-          <Link to="/admin/productos/nuevo" className="btn btn-dark">
-            + Nuevo producto
-          </Link>
+          esAdmin && (
+            <Link to="/admin/productos/nuevo" className="btn btn-dark">
+              + Nuevo producto
+            </Link>
+          )
         }
       />
 
@@ -64,7 +68,12 @@ export function ProductosAdminPage() {
       )}
       {productos.datos && productos.datos.items.length > 0 && (
         <>
-          <TablaProductosAdmin productos={productos.datos.items} categorias={categorias.datos ?? []} onEliminar={setAEliminar} />
+          <TablaProductosAdmin
+            productos={productos.datos.items}
+            categorias={categorias.datos ?? []}
+            puedeEditar={esAdmin}
+            onEliminar={setAEliminar}
+          />
           <Paginacion
             pagina={productos.datos.pagina}
             total={productos.datos.total}

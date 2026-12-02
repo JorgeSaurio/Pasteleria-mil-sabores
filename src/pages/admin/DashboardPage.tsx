@@ -7,7 +7,7 @@ import { MENU_ADMIN } from '@/config/menuAdmin';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { ordenRepositorio, productoRepositorio, usuarioRepositorio } from '@/services';
-import { formatearMoneda } from '@/utils/formato';
+import { contarOrdenesPagadas, formatearMoneda } from '@/utils/formato';
 
 export function DashboardPage() {
   const { usuario, tieneRol } = useAuth();
@@ -40,7 +40,7 @@ export function DashboardPage() {
       {datos && (
         <div className="row g-3 mb-4">
           <div className="col-sm-6 col-xl-3">
-            <StatCard titulo="Ventas" valor={formatearMoneda(datos.ventas)} detalle={`${datos.ordenesPagadas} órdenes pagadas`} variante="primary" />
+            <StatCard titulo="Ventas" valor={formatearMoneda(datos.ventas)} detalle={contarOrdenesPagadas(datos.ordenesPagadas)} variante="primary" />
           </div>
           <div className="col-sm-6 col-xl-3">
             <StatCard titulo="Catálogo activo" valor={datos.totalProductos} detalle="Productos en inventario" variante="success" />

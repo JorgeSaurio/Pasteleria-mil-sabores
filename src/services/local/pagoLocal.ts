@@ -1,9 +1,16 @@
 import type { ItemOrden, Orden, ResultadoCupon } from '@/types';
-import { calcularDescuento, calcularTotal, precioVigente, tieneStock } from '@/utils/carrito';
+import {
+  calcularDescuento,
+  calcularTotal,
+  elegirDescuento,
+  precioVigente,
+  tieneDescuentoPorEdad,
+  tieneStock,
+} from '@/utils/carrito';
 import type { PagoRepositorio } from '../contratos/PagoRepositorio';
 import { registrarOrden } from './ordenLocal';
 import { cargarProductos, guardarProductos } from './productoLocal';
-import { limpiarRun } from './usuarioLocal';
+import { buscarPorRunSincrono, limpiarRun } from './usuarioLocal';
 import { exito, fallo, responder } from './utilidades';
 
 // Simula el servidor. Esto lo hará el backend.
@@ -61,8 +68,10 @@ export const pagoLocal: PagoRepositorio = {
     }
 
     const cupon = evaluarCupon(solicitud.cupon ?? '');
+    const cliente = solicitud.runCliente ? buscarPorRunSincrono(solicitud.runCliente) : null;
+    const elegido = elegirDescuento(cupon.valido ? cupon.porcentaje : 0, tieneDescuentoPorEdad(cliente?.fechaNacimiento));
     const subtotal = items.reduce((suma, i) => suma + i.precioUnitario * i.cantidad, 0);
-    const descuento = calcularDescuento(subtotal, cupon.valido ? cupon.porcentaje : 0);
+    const descuento = calcularDescuento(subtotal, elegido.porcentaje);
     const estado = motivoRechazo ? 'rechazada' : 'pagada';
 
     const orden = registrarOrden({
@@ -71,7 +80,8 @@ export const pagoLocal: PagoRepositorio = {
       cliente: solicitud.cliente,
       envio: solicitud.envio,
       items,
-      cupon: cupon.valido ? cupon.codigo : undefined,
+      cupon: elegido.tipo === 'cupon' ? cupon.codigo : undefined,
+      tipoDescuento: elegido.tipo ?? undefined,
       subtotal,
       descuento,
       total: calcularTotal(subtotal, descuento),

@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { DetalleOrdenCliente } from '@/components/checkout/DetalleOrdenCliente';
 import { Cargando } from '@/components/shared/Cargando';
 import { useAsync } from '@/hooks/useAsync';
+import { useAuth } from '@/hooks/useAuth';
 import { useCarrito } from '@/hooks/useCarrito';
 import { useNotificacion } from '@/hooks/useNotificacion';
 import { ordenRepositorio } from '@/services';
@@ -13,7 +14,13 @@ export function CompraExitosaPage() {
   const { ordenId = '' } = useParams();
   const { vaciar } = useCarrito();
   const { notificar } = useNotificacion();
-  const { datos: orden, cargando } = useAsync(() => ordenRepositorio.obtenerPorId(ordenId), [ordenId]);
+  // Tras recargar, se espera a recuperar la sesión: la boleta de un cliente registrado exige su token.
+  const { estado } = useAuth();
+  const sesionLista = estado !== 'verificando';
+  const { datos: orden, cargando } = useAsync(
+    () => (sesionLista ? ordenRepositorio.obtenerPorId(ordenId) : Promise.resolve(null)),
+    [ordenId, sesionLista],
+  );
 
   // El pago se concretó. Ahora se vacía el carrito.
   const pagada = orden?.estado === 'pagada';
@@ -21,7 +28,7 @@ export function CompraExitosaPage() {
     if (pagada) vaciar();
   }, [pagada, vaciar]);
 
-  if (cargando) return <Cargando texto="Cargando tu compra..." />;
+  if (cargando || !sesionLista) return <Cargando texto="Cargando tu compra..." />;
   if (!orden) return <NoEncontradoPage titulo="Orden no encontrada" mensaje="No encontramos la orden solicitada." />;
   if (!pagada) return <Navigate to={`/compra/error/${orden.id}`} replace />;
 

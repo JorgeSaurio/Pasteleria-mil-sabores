@@ -1,9 +1,17 @@
 import { createContext, useCallback, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { CANTIDAD_MAXIMA_ITEM } from '@/config/constantes';
+import { useAuth } from '@/hooks/useAuth';
 import { useNotificacion } from '@/hooks/useNotificacion';
 import { carritoRepositorio, pagoRepositorio, productoRepositorio } from '@/services';
-import type { ItemCarrito, LineaCarrito, Producto, ResultadoCupon } from '@/types';
-import { calcularDescuento, calcularSubtotal, calcularTotal, precioVigente } from '@/utils/carrito';
+import type { ItemCarrito, LineaCarrito, Producto, ResultadoCupon, TipoDescuento } from '@/types';
+import {
+  calcularDescuento,
+  calcularSubtotal,
+  calcularTotal,
+  elegirDescuento,
+  precioVigente,
+  tieneDescuentoPorEdad,
+} from '@/utils/carrito';
 import { carritoReducer, ESTADO_INICIAL_CARRITO } from './carritoReducer';
 
 export interface CarritoContextValor {
@@ -13,6 +21,7 @@ export interface CarritoContextValor {
   cargandoLineas: boolean;
   totalItems: number;
   cupon: ResultadoCupon | null;
+  tipoDescuento: TipoDescuento | null;
   subtotal: number;
   descuento: number;
   total: number;
@@ -32,6 +41,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
   const [productos, setProductos] = useState<Record<string, Producto>>({});
   const [cargandoLineas, setCargandoLineas] = useState(false);
   const { notificar } = useNotificacion();
+  const { usuario } = useAuth();
 
   useEffect(() => {
     let vigente = true;
@@ -154,8 +164,10 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
     return resultado;
   }, []);
 
+  // Vista previa: el monto definitivo lo recalcula el servidor al pagar.
+  const elegido = elegirDescuento(estado.cupon?.porcentaje ?? 0, tieneDescuentoPorEdad(usuario?.fechaNacimiento));
   const subtotal = calcularSubtotal(lineas);
-  const descuento = calcularDescuento(subtotal, estado.cupon?.porcentaje ?? 0);
+  const descuento = calcularDescuento(subtotal, elegido.porcentaje);
   const total = calcularTotal(subtotal, descuento);
   const totalItems = estado.items.reduce((suma, i) => suma + i.cantidad, 0);
 
@@ -167,6 +179,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       cargandoLineas,
       totalItems,
       cupon: estado.cupon,
+      tipoDescuento: elegido.tipo,
       subtotal,
       descuento,
       total,
@@ -176,7 +189,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       vaciar,
       aplicarCupon,
     }),
-    [estado.cargado, estado.items, estado.cupon, lineas, cargandoLineas, totalItems, subtotal, descuento, total, agregar, modificarCantidad, eliminar, vaciar, aplicarCupon],
+    [estado.cargado, estado.items, estado.cupon, elegido.tipo, lineas, cargandoLineas, totalItems, subtotal, descuento, total, agregar, modificarCantidad, eliminar, vaciar, aplicarCupon],
   );
 
   return <CarritoContext.Provider value={valor}>{children}</CarritoContext.Provider>;

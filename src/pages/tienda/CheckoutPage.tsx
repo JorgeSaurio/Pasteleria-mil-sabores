@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCarrito } from '@/hooks/useCarrito';
 import { useNotificacion } from '@/hooks/useNotificacion';
 import { mensajeDeError, pagoRepositorio } from '@/services';
+import { describirDescuento } from '@/utils/carrito';
 import { formatearMoneda } from '@/utils/formato';
 
 export function CheckoutPage() {
@@ -62,7 +63,8 @@ export function CheckoutPage() {
         <TablaResumenItems items={items} />
         {carrito.descuento > 0 && (
           <p className="text-success small text-end mt-2 mb-0">
-            Incluye descuento {carrito.cupon?.codigo}: -{formatearMoneda(carrito.descuento)}
+            Incluye descuento {describirDescuento(carrito.tipoDescuento, carrito.cupon?.codigo)}: -
+            {formatearMoneda(carrito.descuento)}
           </p>
         )}
 

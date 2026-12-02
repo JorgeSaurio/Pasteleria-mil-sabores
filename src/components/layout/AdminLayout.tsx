@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ContenedorNotificaciones } from '@/components/shared/ContenedorNotificaciones';
-import { MENU_ADMIN } from '@/config/menuAdmin';
+import { menuParaRol } from '@/config/menuAdmin';
 import { useAuth } from '@/hooks/useAuth';
 import { AdminSidebar } from './AdminSidebar';
 
@@ -17,7 +17,7 @@ export function AdminLayout() {
 
   if (!usuario) return null;
 
-  const itemsVisibles = MENU_ADMIN.filter((item) => item.roles.includes(usuario.rol));
+  const itemsVisibles = menuParaRol(usuario.rol);
 
   const salir = async () => {
     await cerrarSesion();

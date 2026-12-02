@@ -150,6 +150,12 @@ export const usuarioLocal: UsuarioRepositorio = {
     return responder(exito('¡Datos actualizados!', quitarPassword(fusionado)));
   },
 
+  actualizarPerfil(run, cambios) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- el rol se descarta a propósito
+    const { rol, ...sinRol } = cambios;
+    return usuarioLocal.actualizar(run, sinRol);
+  },
+
   async eliminar(run) {
     const lista = cargarUsuarios();
     const objetivo = lista.find((u) => u.run === limpiarRun(run));

@@ -2,14 +2,20 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { DetalleOrdenCliente } from '@/components/checkout/DetalleOrdenCliente';
 import { Cargando } from '@/components/shared/Cargando';
 import { useAsync } from '@/hooks/useAsync';
+import { useAuth } from '@/hooks/useAuth';
 import { ordenRepositorio } from '@/services';
 import { NoEncontradoPage } from './NoEncontradoPage';
 
 export function CompraFallidaPage() {
   const { ordenId = '' } = useParams();
-  const { datos: orden, cargando } = useAsync(() => ordenRepositorio.obtenerPorId(ordenId), [ordenId]);
+  const { estado } = useAuth();
+  const sesionLista = estado !== 'verificando';
+  const { datos: orden, cargando } = useAsync(
+    () => (sesionLista ? ordenRepositorio.obtenerPorId(ordenId) : Promise.resolve(null)),
+    [ordenId, sesionLista],
+  );
 
-  if (cargando) return <Cargando />;
+  if (cargando || !sesionLista) return <Cargando />;
   if (!orden) return <NoEncontradoPage titulo="Orden no encontrada" mensaje="No encontramos la orden solicitada." />;
   if (orden.estado === 'pagada') return <Navigate to={`/compra/exito/${orden.id}`} replace />;
 

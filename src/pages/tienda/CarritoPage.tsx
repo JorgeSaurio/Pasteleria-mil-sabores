@@ -7,6 +7,7 @@ import { Cargando } from '@/components/shared/Cargando';
 import { EstadoVacio } from '@/components/shared/EstadoVacio';
 import { ModalConfirmacion } from '@/components/shared/ModalConfirmacion';
 import { useCarrito } from '@/hooks/useCarrito';
+import { describirDescuento } from '@/utils/carrito';
 
 export function CarritoPage() {
   const carrito = useCarrito();
@@ -56,6 +57,7 @@ export function CarritoPage() {
           <ResumenCompra
             subtotal={carrito.subtotal}
             descuento={carrito.descuento}
+            etiquetaDescuento={describirDescuento(carrito.tipoDescuento, carrito.cupon?.codigo)}
             total={carrito.total}
             textoAccion="IR A PAGAR"
             onAccion={() => navigate('/checkout')}
