@@ -168,6 +168,11 @@ Revisión estática exhaustiva de ambos repos. Veredicto: **sin SQLi ni XSS expl
 - Frontend **#27** (B2, open-redirect) → **PR #28** `fix/login-redirect-seguro` (`rutaInternaSegura` en `LoginPage`). Tests 73/73, tsc y eslint OK.
 **Pendiente por atacar (lote 3):** backend **#21** (B3, `ddl-auto=update` / migraciones).
 
+**Lote 3 (B3) atendido:**
+- Backend **#21** (B3, `ddl-auto`) → **PR #29** `fix/ddl-auto-produccion` (`ddl-auto` a `${DDL_AUTO:update}` en `application.properties` y perfiles mysql/oracle; `update` por defecto para demo, producción debe usar `validate`/`none` + migraciones). Docs en README, `.env.example`, `mysql/init.sql`. Tests usuarios 21/21, productos 23/23.
+
+**Estado segunda pasada: cerrados los 8 issues** (#16–#22 backend, #27 frontend) con PRs #23–#29. Nada pendiente de atacar.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
