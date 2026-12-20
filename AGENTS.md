@@ -147,6 +147,20 @@ Rama `fix/jwt-ttl-corto` → PR #15 (`pasteleria-backend`). Tests: usuarios 21/2
 
 **Estado auditoría (final):** backend #6, #8, #5, #9, #10, #7 → PRs #11, #12, #13, #14, #15; frontend #22–#25 → PR #26. Todos con mitigación/reparación y pruebas verdes.
 
+### 2026-12-20 — Segunda pasada (40% más rigurosa): issues y PRs nuevos
+Revisión estática exhaustiva de ambos repos. Veredicto: **sin SQLi ni XSS explotables** (JPA derivado + JPQL parametrizado; sin sinks de HTML/xss; token solo en memoria; CSP estricta). Nuevos hallazgos de endurecimiento publicados como issues:
+- Backend **#16** (Media) sin rate limiting en públicos → **PR #23** `FiltroTasaPublica` (429 + Retry-After).
+- Backend **#17** (Media) paginación sin tope/`unpaged` → **PR #24** tope 100 y 1000 en listado sin paginar.
+- Backend **#18** (Media) freno login solo por correo → **PR #25** freno adicional por IP (credential spraying).
+- Backend **#19** (Media) TOCTOU en rotación de refresh.
+- Backend **#20** (Baja) boleta de invitado por UUID (PII).
+- Backend **#21** (Baja) `ddl-auto=update` sin migraciones.
+- Backend **#22** (Baja) cabeceras HTTP extra + límite de tamaño de request.
+- Frontend **#27** (Baja) posible open-redirect en `LoginPage`.
+
+**Lote 1 (M1–M3) atendido:** ramas `fix/rate-limiting-publico` (PR #23), `fix/tope-paginacion` (PR #24), `fix/freno-login-por-ip` (PR #25). Tests: productos 26/26, usuarios 23/23.
+**Pendiente por atacar (lote 2):** backend #19, #20, #21, #22; frontend #27.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
