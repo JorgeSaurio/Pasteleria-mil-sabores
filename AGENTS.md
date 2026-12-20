@@ -161,6 +161,13 @@ Revisión estática exhaustiva de ambos repos. Veredicto: **sin SQLi ni XSS expl
 **Lote 1 (M1–M3) atendido:** ramas `fix/rate-limiting-publico` (PR #23), `fix/tope-paginacion` (PR #24), `fix/freno-login-por-ip` (PR #25). Tests: productos 26/26, usuarios 23/23.
 **Pendiente por atacar (lote 2):** backend #19, #20, #21, #22; frontend #27.
 
+**Lote 2 (M4 + Bajas) atendido:**
+- Backend **#19** (M4, TOCTOU refresh) → **PR #26** `fix/rotacion-refresh-atomica` (`revocarSiVigente` con UPDATE condicional; 0 filas = reutilización ⇒ revoca todas). Tests usuarios 21/21.
+- Backend **#20** (B1, boleta invitado por UUID) → **PR #27** `docs/boleta-invitado-uuid` (riesgo residual documentado en README; no destructivo).
+- Backend **#22** (B4+B5, cabeceras + tamaño) → **PR #28** `fix/cabeceras-y-tamano-request` (`Permissions-Policy`, `COOP`, `CORP` + `FiltroTamanoRequest` 413). Tests usuarios 23/23, productos 25/25.
+- Frontend **#27** (B2, open-redirect) → **PR #28** `fix/login-redirect-seguro` (`rutaInternaSegura` en `LoginPage`). Tests 73/73, tsc y eslint OK.
+**Pendiente por atacar (lote 3):** backend **#21** (B3, `ddl-auto=update` / migraciones).
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
