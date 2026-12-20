@@ -173,6 +173,14 @@ Revisión estática exhaustiva de ambos repos. Veredicto: **sin SQLi ni XSS expl
 
 **Estado segunda pasada: cerrados los 8 issues** (#16–#22 backend, #27 frontend) con PRs #23–#29. Nada pendiente de atacar.
 
+### 2026-12-20 — Fusiones (sin revisión previa, a pedido del usuario)
+- **PR #23 (issue #16, rate limiting) → MERGEADO** en `main` (merge commit `f284f3e`). `FiltroTasaPublica` ya en `main`.
+- **PRs pendientes de fusionar:** #24 (#17 tope paginación), #25 (#18 freno por IP), #26 (#19 TOCTOU refresh), #27 (#20 boleta invitado), #28 backend (#22 cabeceras+tamaño), #28 frontend (#27 open-redirect), #29 (#21 ddl-auto).
+- **Conflicto esperado:** #28 backend toca `productos/.../SecurityConfig.java` y `productos/.../application.properties`, que ya cambiaron con #23. Al fusionar #28 habrá un conflicto trivial (unir: filtro de tasa + filtro de tamaño, y ambas propiedades) que hay que resolver a mano.
+- **Revisión de seguridad de archivos de instrucciones de agente** (`AGENTS.md`/`CLAUDE.md` como superficie de prompt injection indirecta): `~/.claude/CLAUDE.md` benigno (solo estilo); `AGENTS.md` versionado, autor único, sin payloads ni caracteres invisibles; no hay `.cursorrules`/copilot-instructions/CI/CODEOWNERS. Sin hallazgo.
+
+**Próximo paso (mañana):** fusionar el resto de PRs (#24–#29), resolviendo el conflicto de #28 backend; luego verificar `main` con ambas suites (usuarios/productos) y tests del front.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
