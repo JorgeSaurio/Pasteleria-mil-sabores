@@ -189,7 +189,7 @@ export function FormularioUsuario({ modo, usuarioInicial, onEnviar, textoBoton }
           <CampoFormulario
             id="usuario-password" name="password" label={esEdicion ? 'Nueva contraseña (opcional)' : 'Contraseña'}
             type="password" value={valores.password} onChange={handleChange} error={errores.password}
-            required={!esEdicion} autoComplete="new-password" ayuda="Entre 4 y 10 caracteres."
+            required={!esEdicion} autoComplete="new-password" ayuda="Mínimo 12 caracteres, combinando letras y números."
           />
         </div>
         <div className="col-md-6">

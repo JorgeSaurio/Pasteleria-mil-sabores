@@ -15,8 +15,8 @@ const proxy = {
 
 const IMAGENES = 'https://objectstorage.sa-santiago-1.oraclecloud.com';
 
-// Cabeceras de seguridad para la versión compilada (npm run preview). En el servidor de producción
-// (Nginx, Netlify, etc.) deben configurarse las mismas.
+// Cabeceras de seguridad. Se aplican en desarrollo (server), en la versión compilada (preview) y deben
+// configurarse igual en el servidor de producción (ver deploy/nginx.conf y deploy/netlify/_headers).
 const cabecerasSeguridad = {
   'Content-Security-Policy': [
     "default-src 'self'",
@@ -43,7 +43,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: { proxy },
+  server: { proxy, headers: cabecerasSeguridad },
   preview: { proxy, headers: cabecerasSeguridad },
   build: { sourcemap: false },
   // Las pruebas usan siempre datos locales (sin backend).

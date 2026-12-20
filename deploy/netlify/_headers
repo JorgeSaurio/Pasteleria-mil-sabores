@@ -1,0 +1,9 @@
+# Cabeceras de seguridad equivalentes a las de vite.config.ts (cabecerasSeguridad).
+# Netlify las aplica a todos los paths del sitio. Copiar este archivo a la raíz del sitio publicado
+# (o mantenerlo en la raíz del repo si Netlify publica desde ahí).
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://objectstorage.sa-santiago-1.oraclecloud.com data:; connect-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
