@@ -131,6 +131,14 @@ Rama `fix/auditoria-seguridad-frontend` → PR (`Pasteleria-mil-sabores`). Tests
 
 **Backend pendiente:** #7 (Media, arquitectura) y endurecer política de contraseñas de #22 en `UsuarioRequestDTO`.
 
+### 2026-12-20 — Política de contraseñas en backend (mitad de #22)
+Rama `fix/politica-contrasenas` → PR #14 (`pasteleria-backend`). Tests: usuarios 21/21.
+- `UsuarioRequestDTO.password`: de `@Size(4,10)` a `@Pattern` que exige **12–128** caracteres combinando **letras y números** (vacío permitido en edición = sin cambio). Mensaje y README actualizados.
+- Prueba nueva: registro con contraseña débil devuelve `errores.password` (400). El seeding demo no usa el DTO.
+- Con esto, front (#26) y backend quedan alineados en la política. El issue #22 (repo front) lo cierra el PR #26; este PR es la mitad backend.
+
+**Estado auditoría:** backend #6,#8 (PR #11), #5,#9 (PR #12), #10 (PR #13), #22-parcial (PR #14) — mergeados/abiertos. Backend #7 abierto (arquitectura). Frontend #22–#25 (PR #26).
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
