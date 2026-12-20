@@ -60,7 +60,9 @@ React (componentes) → hooks / contextos → services/index.ts → repositorios
 - **Restricción por rol**: `RutaProtegida` protege `/admin` (Administrador y Vendedor) y las secciones exclusivas
   del Administrador; `config/menuAdmin.ts` arma el menú por rol. El Vendedor solo ve Órdenes y Productos en
   modo lectura. Esto es ayuda visual: la autorización real la aplica el backend con el JWT.
-- Cabeceras de seguridad (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`) configuradas en `npm run preview`.
+- Cabeceras de seguridad (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`) configuradas en `vite.config.ts`
+  para desarrollo (`server.headers`) y `npm run preview`. Para producción hay plantillas equivalentes en
+  `deploy/nginx.conf` y `deploy/netlify/_headers` (deben configurarse en el servidor real).
 
 ## Scripts
 
@@ -116,7 +118,7 @@ src/
 ├── data/         datos semilla
 ├── types/        tipos de TypeScript
 └── test/         configuración de pruebas
-legacy/           sitio HTML original (referencia)
+legacy/           sitio HTML original (referencia histórica, no mantenido — ver legacy/README.md)
 ```
 
 ## Problemas frecuentes

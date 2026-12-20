@@ -65,8 +65,11 @@ export function validarEmailFormato(valor: string): string | null {
 
 export function validarPassword(valor: string): string | null {
   if (!valor) return 'Ingresa una contraseña.';
-  if (valor.length < 4) return 'La contraseña debe tener al menos 4 caracteres.';
-  if (valor.length > 10) return 'La contraseña debe tener como máximo 10 caracteres.';
+  if (valor.length < 12) return 'La contraseña debe tener al menos 12 caracteres.';
+  if (valor.length > 128) return 'La contraseña debe tener como máximo 128 caracteres.';
+  if (!/[A-Za-z]/.test(valor) || !/[0-9]/.test(valor)) {
+    return 'La contraseña debe combinar letras y números.';
+  }
   return null;
 }
 
