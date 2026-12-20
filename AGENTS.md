@@ -139,6 +139,14 @@ Rama `fix/politica-contrasenas` → PR #14 (`pasteleria-backend`). Tests: usuari
 
 **Estado auditoría:** backend #6,#8 (PR #11), #5,#9 (PR #12), #10 (PR #13), #22-parcial (PR #14) — mergeados/abiertos. Backend #7 abierto (arquitectura). Frontend #22–#25 (PR #26).
 
+### 2026-12-20 — Cierre de #7 (JWT no revocable): mitigación + doc
+Rama `fix/jwt-ttl-corto` → PR #15 (`pasteleria-backend`). Tests: usuarios 21/21.
+- **Decisión:** no se implementa denylist por `jti` (rompería el stateless; requiere Redis compartido entre `usuarios` y `productos` y lookup por request). Se considera **no imprescindible** para el riesgo del proyecto.
+- **Mitigación aplicada:** `app.jwt.minutos-acceso` **15 → 5 min**, reduciendo 3× la ventana de exposición. Logout/cambio de contraseña ya revocan el refresh al instante.
+- **Documentado:** ventana de exposición aceptada en `README.md` y Javadoc de `JwtService`; `OpenApiConfig` actualizado. Vía futura (denylist jti en Redis) queda escrita.
+
+**Estado auditoría (final):** backend #6, #8, #5, #9, #10, #7 → PRs #11, #12, #13, #14, #15; frontend #22–#25 → PR #26. Todos con mitigación/reparación y pruebas verdes.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
