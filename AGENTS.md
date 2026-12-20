@@ -1,0 +1,138 @@
+# AGENTS.md — Bitácora de contexto y solicitudes
+
+> Archivo de contexto persistente para agentes. Léelo **antes** de actuar.
+> Su fin: evitar reenviar prompts largos que disparan el filtro de moderación del proveedor
+> (`kostra:moderated` / `ModelArts.81011: Input text may contain sensitive information`).
+
+## Objetivo recurrente
+Realizar una **auditoría de seguridad** (frontend + backend) de Pastelería Mil Sabores, reportando
+hallazgos por severidad, con evidencia (archivo:línea) y recomendaciones.
+
+## Repositorios involucrados
+
+| Repo | Ruta local | Stack |
+|---|---|---|
+| Frontend | `C:\Users\jorge\Desktop\Pasteleria-mil-sabores` | React 18 + TypeScript + Vite 6 + Bootstrap 5 + react-router-dom 6. Tests con Vitest + Testing Library + MSW |
+| Backend | `C:\Users\jorge\Desktop\pasteleria-backend` | Java 21 + Spring Boot + Spring Security + JPA + JJWT + springdoc. Dos microservicios: `usuarios` (8082) y `productos` (8081). H2 (dev) / MySQL 8.4 (Docker) / Oracle (perfil) |
+
+## Arquitectura resumida
+- **Frontend**: SPA Vite. `src/` con `components/`, `pages/`, `routes/`, `services/` (contratos, http, local, mapeadores), `context/`, `hooks/`, `types/`. Servicios HTTP hacia los microservicios + implementación `local` (localStorage) heredada. Carpeta `legacy/` presente (código antiguo).
+- **Backend**: dos microservicios independientes, cada uno con su propia base de datos.
+  - `usuarios`: login JWT, refresh token (cookie HttpOnly `ms_refresh`, rotación + detección de robo), registro, perfil `/usuarios/me`, mantenedor.
+  - `productos`: catálogo, categorías, cupones y boletas (checkout). Stock con bloqueo pesimista.
+- Relación USUARIO→BOLETA es opcional y cruza servicios vía `Boleta.runCliente` (clave lógica, sin FK física).
+- Seguridad: JWT HS256 (15 min) con `sub`=RUN, `rol`, `email`, `nombre`, `mayor50`; secreto `JWT_SECRET` compartido. BCrypt. Bloqueo tras 5 intentos. CORS con lista blanca (`CORS_ORIGENES`). Roles: ADMINISTRADOR, VENDEDOR (solo lectura), CLIENTE.
+- Reglas de negocio: descuento por edad RF-02 (50% mayores de 50), cupón `FELICES50` (10%), no acumulables (se aplica el mayor).
+
+## Endpoints backend (`/api/v1`)
+- Auth: `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`.
+- Usuarios: `POST /usuarios/registro` (público, rol CLIENTE), `GET|PUT /usuarios/me`, `GET|POST /usuarios` (ADMIN), `GET|PUT|DELETE /usuarios/{run}` (ADMIN).
+- Productos: `GET /productos`, `/{id}`, `/por-ids`, `/ofertas` (público), `GET /productos/criticos` (ADMIN), `POST|PUT|DELETE /productos[/{id}]` (ADMIN).
+- Categorías: `GET /categorias[/{id}]` (público), `POST|PUT|DELETE` (ADMIN).
+- Cupones: `GET /cupones/{codigo}` (público).
+- Boletas: `POST /boletas` (invitado o con JWT), `GET /boletas?...` (ADMIN, VENDEDOR), `GET /boletas/{codigo}`.
+
+## Cuentas de prueba
+| Rol | Correo | Contraseña | Nota |
+|---|---|---|---|
+| Administrador | jorgesoto@gmail.com | admin1 | Acceso total |
+| Vendedor | vendedor@duoc.cl | vende1 | Solo lectura |
+| Cliente | cliente@gmail.com | cliente1 | Tienda |
+| Cliente 50+ | rosa@gmail.com | rosa50 | 50% dcto (RF-02) |
+
+## Puntos candidatos de auditoría (registrar/actualizar al revisar)
+- [ ] Fuga de secretos: `.env`, `JWT_SECRET`, credenciales en `docker-compose.yml` / `.env.example`.
+- [ ] Validación de JWT: firma, expiración, algoritmo, verificación en ambos servicios.
+- [ ] Manejo de refresh token: rotación, detección de reutilización, flags de cookie (Secure, SameSite, HttpOnly, Path).
+- [ ] Control de acceso por rol: SecurityConfig vs. rutas reales; IDOR en `/boletas/{codigo}`, `/usuarios/{run}`.
+- [ ] Validación de entrada (Bean Validation / validación front) e inyección (JPA, SQL nativo).
+- [ ] CORS, CSRF, headers de seguridad.
+- [ ] Rate limiting / fuerza bruta (bloqueo login).
+- [ ] Lógica de negocio en servidor vs. cliente (precio, descuento, RUN los decide el servidor).
+- [ ] Frontend: secretos expuestos, manejo de tokens en memoria/localStorage, XSS (`dangerouslySetInnerHTML`), dependencias desactualizadas.
+- [ ] Dependencias con CVEs conocidas (package.json / pom.xml).
+
+## Registro de solicitudes
+| Fecha | Solicitud / contexto |
+|---|---|
+| 2026-12-20 | Auditoría de seguridad al frontend (`Pasteleria-mil-sabores`) y al backend (`\desktop\pasteleria-backend`). Un intento previo del agente fue **bloqueado por moderación del proveedor** (`ModelArts.81011`). Se crea este archivo para persistir contexto y evitar reenviar prompts largos. |
+| 2026-12-20 | Ejecutada la auditoría de seguridad (revisión de código, sin ejecución). Veredictos publicados como **issues** en cada repo, etiqueta `security`. Se decide dejar `AGENTS.md` **versionado** (fuera de `.gitignore`). |
+
+## Registro de avances
+
+### 2026-12-20 — Auditoría inicial completada
+Método: revisión estática de código de ambos repos (sin ejecución de código de producción).
+Alcance: seguridad de autenticación/sesión, control de acceso, secretos, validación, CORS/CSRF, cabeceras, dependencias.
+Resultado: 10 hallazgos → 6 en backend, 4 en frontend. Todos publicados como issues.
+
+**Issues backend** (`github.com/JorgeSaurio/pasteleria-backend`):
+- #6 [Alta] Secreto JWT embebido por defecto en el repositorio.
+- #8 [Alta] Cuentas de demostración con credenciales conocidas activas por defecto.
+- #5 [Media] Bloqueo de cuenta por correo permite DoS y no se comparte entre réplicas.
+- #7 [Media] Token de acceso JWT no revocable en logout/cambio de contraseña.
+- #9 [Media] Cookie de renovación sin atributo Secure por defecto.
+- #10 [Baja] Cabeceras de seguridad incompletas y Swagger/H2 expuestos por configuración.
+
+**Issues frontend** (`github.com/JorgeSaurio/Pasteleria-mil-sabores`):
+- #22 [Baja] Política de contraseñas débil (4-10 caracteres).
+- #23 [Baja] Cabeceras de seguridad solo aplicadas en vite preview.
+- #24 [Info] Revisar dependencias con CVEs (npm audit / OSV).
+- #25 [Info] Código legado en carpeta legacy/ sin mantener.
+
+**Controles verificados como correctos (sin issue):**
+- JWT: firma HS256 verificada localmente, emisor validado, expiración validada, mínimo 32 bytes de clave.
+- Refresh token: 256 bits aleatorios, en BD solo hash SHA-256, rotación en cada uso y detección de reutilización con revocación masiva. Cookie HttpOnly + SameSite=Strict + Path acotado.
+- Contraseñas con BCrypt; login con mensaje genérico y comparación contra hash ficticio (no revela si el correo existe).
+- Control de acceso por rol en `SecurityConfig` de ambos servicios; el front solo oculta opciones.
+- Precio/descuento/RUN decididos en el servidor (el cliente no puede alterar montos ni atribuirse compras); stock con bloqueo pesimista.
+- Autorización de boletas (dueño o personal; invitado por UUID) y de `/usuarios/**` (ADMIN).
+- CORS con lista blanca (sin `*`). Sin `dangerouslySetInnerHTML`/`innerHTML` en el front.
+- Secretos por variables de entorno; `.env` no versionado (verificado en el historial de ambos repos).
+- Validación de entrada con Bean Validation en backend y validaciones en front.
+
+**No cubierto / pendiente:**
+- Análisis de CVEs de dependencias (issue #24).
+- Comportamiento de despliegue real (proxy, TLS, cabeceras del servidor) no verificable solo por código.
+
+### 2026-12-20 — Reparación de severidad Alta (backend)
+Rama `fix/auditoria-seguridad-alta` → PR #11 (`pasteleria-backend`). Tests: usuarios 19/19, productos 21/21.
+- **#6 (Alta) resuelto:** `app.jwt.secreto=${JWT_SECRET}` sin valor por defecto; el arranque falla si falta. Requiere definir `JWT_SECRET` en el entorno y **rotar** el secreto previo si el repo fue público.
+- **#8 (Alta) resuelto:** `cargar-datos-iniciales=false` por defecto (var `CARGAR_DATOS_INICIALES`); no se siembran credenciales conocidas en entornos reales. Para demos locales: `CARGAR_DATOS_INICIALES=true`.
+- Los tests fijan secreto (36 bytes Base64 no nulo) y datos demo con `@TestPropertySource` (solo pruebas), sin depender de defaults de producción.
+- Docs actualizados: `README.md`, `.env.example`, `docker-compose.yml` (vars `JWT_SECRET`, `CARGAR_DATOS_INICIALES`).
+- Nota: `mvnw clean` falla offline (falta `plexus-utils` en el repo local); para limpiar, borrar `target/test-classes/application.properties` a mano. `mvn -o test` funciona.
+
+**Pendiente de reparar (siguientes):** backend #7 (Media), #10 (Baja); frontend #22, #23 (Baja), #24, #25 (Info).
+
+### 2026-12-20 — Reparación de severidad Media (backend, parte 1)
+Rama `fix/auditoria-seguridad-media` → PR #12 (`pasteleria-backend`). Tests: usuarios 20/20.
+- **#5 (Media) resuelto (DoS del bloqueo):** el freno por fuerza bruta (5 fallos → 5 min) ahora **solo aplica a intentos fallidos**; la contraseña correcta del dueño siempre entra y limpia el contador, así que un tercero no puede bloquear la cuenta conociendo el correo. Sigue en memoria: para varias réplicas falta caché compartida (Redis) y límite por IP (endurecimiento pendiente).
+- **#9 (Media) resuelto (cookie `Secure`):** `app.cookie.segura` pasa a `true` por defecto (`COOKIE_SEGURA`). En local sobre HTTP se pone `COOKIE_SEGURA=false`. Docs en `.env.example` y README.
+- Nuevo test: dueño con contraseña correcta entra tras fallos previos; 429 devuelve `Retry-After`.
+
+**#7 (Media, JWT no revocable) — no se repara ahora:** requiere lista de revocación (por `jti`) en BD o caché compartida, rompiendo el diseño stateless actual. Se deja como mejora de arquitectura documentada; mitigación actual: el token de acceso dura 15 min y el refresh sí es revocable con detección de reuso.
+
+### 2026-12-20 — Reparación de severidad Baja (backend)
+Rama `fix/auditoria-seguridad-baja` → PR #13 (`pasteleria-backend`). Tests: usuarios 19/19, productos 23/23.
+- **#10 (Baja) resuelto (cabeceras + Swagger/H2):** se agregan `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security` y `Content-Security-Policy` en ambos servicios.
+- Swagger/OpenAPI y consola H2 **cerrados por defecto** con `DOCS_HABILITADO=false`: esas rutas solo se marcan públicas con `DOCS_HABILITADO=true`; además `springdoc.api-docs.enabled`/`springdoc.swagger-ui.enabled` se apagan en la fuente. En local: `DOCS_HABILITADO=true` (+ `H2_CONSOLE=true` para la consola).
+- Pruebas nuevas en productos: cabeceras presentes; `/v3/api-docs` y `/swagger-ui` exigen auth por defecto.
+- Docs: `README.md`, `.env.example`, `docker-compose.yml` (var `DOCS_HABILITADO`).
+
+**Backend pendiente:** solo #7 (Media, decisión de arquitectura). **Frontend pendiente:** #22, #23 (Baja), #24, #25 (Info).
+
+### 2026-12-20 — Reparación de severidad Baja/Info (frontend)
+Rama `fix/auditoria-seguridad-frontend` → PR (`Pasteleria-mil-sabores`). Tests: 70/70; `tsc --noEmit` y `eslint` OK.
+- **#22 (Baja, contraseñas):** `validarPassword` exige **mínimo 12** (hasta 128) caracteres y **combinar letras y números**; texto de ayuda del formulario actualizado. Nuevas pruebas en `src/utils/validaciones.test.ts`.
+- **#23 (Baja, cabeceras):** las cabeceras (CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`) ahora también en `server.headers` (dev), además de `preview`. Plantillas de producción en `deploy/nginx.conf` y `deploy/netlify/_headers`.
+- **#24 (Info, CVEs):** `npm audit fix` (sin breaking) corrigió `cross-spawn` (crítica) y `ws` (alta) → de 15 a 13 vulns. Informe y decisiones en `docs/seguridad-dependencias.md`. Pendiente planificado: `react-router` v7 (breaking) y tooling (eslint/vitest).
+- **#25 (Info, legacy):** `legacy/` documentado como referencia no mantenida en `legacy/README.md` (acción no destructiva; se puede eliminar tras confirmación).
+- **Nota:** #22 también toca el backend (`UsuarioRequestDTO` `@Size(min=4,max=10)`) — su fix queda en el repo backend, no en este PR.
+
+**Backend pendiente:** #7 (Media, arquitectura) y endurecer política de contraseñas de #22 en `UsuarioRequestDTO`.
+
+## Cómo continuar (para el agente)
+1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
+2. Revisa el código directamente con herramientas de búsqueda/lectura.
+3. Registra hallazgos en una sección nueva "Hallazgos" (severidad, evidencia, recomendación).
+4. Actualiza este archivo al terminar, no al pedir permiso para reescribirlo.
