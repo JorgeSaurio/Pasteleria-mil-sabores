@@ -98,3 +98,16 @@ export function validarEntero(nombreCampo: string, minimo: number, opcional = fa
     return null;
   };
 }
+
+/**
+ * Devuelve una ruta interna segura para redirigir tras el login, o null si no lo es.
+ * Evita open-redirect: solo acepta rutas absolutas del propio sitio ("/algo") y rechaza
+ * esquemas/protocolo-relativas ("//evil.com", "http://...", "/\\evil.com").
+ */
+export function rutaInternaSegura(destino: string | null | undefined): string | null {
+  if (!destino) return null;
+  const valor = destino.trim();
+  if (!valor.startsWith('/')) return null;
+  if (valor.startsWith('//') || valor.startsWith('/\\')) return null;
+  return valor;
+}

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { validarPassword } from './validaciones';
+import { validarPassword, rutaInternaSegura } from './validaciones';
 
 describe('validarPassword', () => {
   test('exige una contraseña presente', () => {
@@ -21,5 +21,26 @@ describe('validarPassword', () => {
 
   test('acepta una contraseña fuerte (>=12, letras y números)', () => {
     expect(validarPassword('ClaveSegura2026')).toBeNull();
+  });
+});
+
+describe('rutaInternaSegura', () => {
+  test('acepta rutas internas absolutas', () => {
+    expect(rutaInternaSegura('/admin')).toBe('/admin');
+    expect(rutaInternaSegura('/admin/ordenes/1')).toBe('/admin/ordenes/1');
+  });
+
+  test('rechaza destinos nulos o vac�os', () => {
+    expect(rutaInternaSegura(null)).toBeNull();
+    expect(rutaInternaSegura(undefined)).toBeNull();
+    expect(rutaInternaSegura('')).toBeNull();
+  });
+
+  test('rechaza URLs externas y protocolo-relativas (open-redirect)', () => {
+    expect(rutaInternaSegura('//evil.com')).toBeNull();
+    expect(rutaInternaSegura('http://evil.com')).toBeNull();
+    expect(rutaInternaSegura('https://evil.com/x')).toBeNull();
+    expect(rutaInternaSegura('/\\evil.com')).toBeNull();
+    expect(rutaInternaSegura('evil.com')).toBeNull();
   });
 });
