@@ -139,6 +139,40 @@ Rama `fix/politica-contrasenas` → PR #14 (`pasteleria-backend`). Tests: usuari
 
 **Estado auditoría:** backend #6,#8 (PR #11), #5,#9 (PR #12), #10 (PR #13), #22-parcial (PR #14) — mergeados/abiertos. Backend #7 abierto (arquitectura). Frontend #22–#25 (PR #26).
 
+### 2026-12-21 — Fusiones pendientes + tercera pasada de auditoría
+**1) Fusiones (a pedido del usuario):** se mergearon a `main` los PRs que quedaban abiertos.
+- Backend `pasteleria-backend`: #24 (#17), #25 (#18), #26 (#19), #27 (#20), #29 (#21) → mergeados directos.
+  #28 (#22, cabeceras+tamaño) **tenía conflicto** con #23 (filtro de tasa) en `productos/SecurityConfig.java`
+  y `productos/application.properties`. Se resolvió a mano: se unen `FiltroTasaPublica` **y** `FiltroTamanoRequest`
+  (ambos como parámetros del `filterChain` y ambos `addFilterBefore`), y se conservan **ambas** propiedades
+  (`app.rate.publico.max-por-minuto` + `app.http.max-request-bytes`). Verificado: productos 28/28, usuarios 25/25. PR #28 mergeado.
+- Frontend `Pasteleria-mil-sabores`: PR #28 (#27, open-redirect) → mergeado. Tests 73/73.
+- Resultado: **0 PRs e issues abiertos** al cierre de las fusiones; `main` verde en ambos repos.
+
+**2) Tercera pasada de auditoría (endurecimiento de lo recién fusionado):** revisión del código nuevo de los filtros.
+Nuevos hallazgos (publicados como issues en `pasteleria-backend`, label `security`) y corregidos en **PR #32**
+(`fix/ip-forwarded-confiable`), tests productos **33/33**, usuarios **30/30**:
+- **#30 (Media) — freno por IP evadible falsificando `X-Forwarded-For`.** `FiltroTasaPublica` (productos) y
+  `AuthController` (usuarios) leían la IP del primer salto de `X-Forwarded-For` sin validar el origen y sin
+  `forward-headers-strategy`. Un cliente directo podía rotar la cabecera para sortear rate-limit y credential-spraying.
+  **Fix:** helper `IpCliente` en ambos servicios; solo usa la cabecera si `remoteAddr` está en la lista blanca
+  `app.proxy.confiar` (`PROXY_CONFIAR`, vacía por defecto = cabecera ignorada). Pruebas `IpClienteTest` + caso de spoofing.
+- **#31 (Baja) — `LimitadorIntentos` sin cota de memoria.** Dos `ConcurrentHashMap` (por correo y por IP) crecían sin
+  límite con claves rotativas (OOM). **Fix:** tope `MAX_ENTRADAS=10 000`, purga de expiradas y, si persiste, `clear()`.
+  Prueba `losMapasNoCrecenSinLimite`.
+- Cambios de config: propiedad `app.proxy.confiar` documentada en `application.properties` de ambos servicios y `.env.example`.
+
+**3) Dependencias frontend:** `npm audit` sigue en 13 (1 alta: `react-router`). Se documentaron en
+`docs/seguridad-dependencias.md` los advisories 2026 nuevos (ReDoS alta en `matchPath`, open-redirect con tab/backslash;
+rango `<7.18.3`). Riesgo real bajo (sin SSR, sin navegación a URLs externas, `rutaInternaSegura` ya mitiga). PR front #29 (docs).
+
+**Veredicto:** no se hallaron SQLi ni XSS explotables. Las correcciones de esta pasada son de endurecimiento
+(evasión de frenos por IP y robustez de memoria), no de vulnerabilidades críticas. Backend CVEs de dependencias
+Maven siguen sin analizar con herramienta dedicada (pendiente de proceso, no bloqueante).
+
+**Pendiente/decisiones:** #7 (JWT no revocable) y #21 (migraciones) siguen documentados como decisión de arquitectura;
+#24 (react-router v7) requiere migración planificada (breaking).
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
