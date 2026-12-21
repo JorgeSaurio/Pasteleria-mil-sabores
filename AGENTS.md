@@ -188,6 +188,27 @@ iframe) carga la página en un webview → esas cabeceras la dejan en blanco. **
 y se quita `frame-ancestors 'none'` de la CSP (commit `9b89171`, fast-forward a `main`); `preview`/`deploy/*` conservan
 ambas protecciones. Verificado con Chrome headless: `#root` renderiza la app (navbar presente).
 
+### 2026-12-21 — Estado de cierre y mejoras futuras (backlog abierto por decisión, no bloqueante)
+**Estado actual:** ambos repos en `main` sincronizados; **0 issues y 0 PRs abiertos**. Suites verdes
+(backend productos 33/33, usuarios 30/30; front 73/73; `tsc` y `eslint` OK). `npm run dev` funciona.
+
+**Mejoras futuras / pendientes por decisión (ninguna urgente ni bloqueante):**
+- **Front #24 — migración `react-router` v6 → v7.** Única vuln `high` de runtime (`npm audit` = 13; el resto es
+  tooling de dev). Riesgo real bajo (SPA sin SSR, sin navegación a URLs externas; `rutaInternaSegura` ya mitiga
+  open-redirect). Cambio **breaking** ⇒ planificar con la suite de pruebas, no al vuelo.
+- **Backend #7 — JWT no revocable.** Decisión de arquitectura: sin denylist por `jti` (rompería el stateless).
+  Mitigado con TTL corto (5 min) + refresh revocable. Solo se abordaría con caché compartida (Redis).
+- **Backend #21 — migraciones de esquema.** `DDL_AUTO` configurable; en producción adoptar Flyway/Liquibase y
+  `DDL_AUTO=validate`. Depende del despliegue.
+- **Proceso — CVEs de dependencias del backend sin analizar con herramienta dedicada.** Falta OWASP
+  Dependency-Check / `versions:display-dependency-updates` y CI. **Único punto de auditoría aún no cubierto.**
+- **Recomendado para evitar deuda:** montar CI con `npm audit --omit=dev` (fallar en `high`+) + dependency-check
+  Maven, y agendar la migración a v7.
+
+**Nota de endurecimiento ya aplicado:** los frenos por IP (rate-limit y login) solo confían en `X-Forwarded-For`
+si `app.proxy.confiar`/`PROXY_CONFIAR` incluye la IP del proxy (vacío por defecto = cabecera ignorada). Al desplegar
+detrás de un reverse proxy hay que definir `PROXY_CONFIAR` para recuperar la IP real del cliente.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
