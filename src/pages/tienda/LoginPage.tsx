@@ -6,7 +6,7 @@ import { CampoFormulario } from '@/components/shared/CampoFormulario';
 import { useAuth } from '@/hooks/useAuth';
 import { useFormulario } from '@/hooks/useFormulario';
 import { useNotificacion } from '@/hooks/useNotificacion';
-import { requerido } from '@/utils/validaciones';
+import { requerido, rutaInternaSegura } from '@/utils/validaciones';
 
 export function LoginPage() {
   const { usuario, iniciarSesion, cerrarSesion } = useAuth();
@@ -30,7 +30,9 @@ export function LoginPage() {
     }
     notificar(resultado.mensaje);
     const esPersonal = resultado.dato.usuario.rol !== 'Cliente';
-    navigate(desde ?? (esPersonal ? '/admin' : '/'), { replace: true });
+    // Solo se acepta un destino interno; si "desde" no es seguro, se usa la ruta por rol (evita open-redirect).
+    const destino = rutaInternaSegura(desde) ?? (esPersonal ? '/admin' : '/');
+    navigate(destino, { replace: true });
   });
 
   if (usuario && !enviando) {
