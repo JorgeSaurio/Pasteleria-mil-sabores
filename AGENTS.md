@@ -182,6 +182,12 @@ Verificación post-merge en `main`: productos **33/33**, usuarios **30/30**, fro
 En dev Vite inyecta el preamble de React Refresh como `<script>` inline y el CSS como `<style>` inline, y el HMR usa WebSocket; `script-src/style-src 'self'` y `connect-src 'self'` los bloquean → el preamble no se ejecuta → React no monta → `#root` vacío.
 **Fix (PR front #30, mergeado):** se separan cabeceras de dev vs. preview/producción. `server` usa una CSP relajada solo en dev (`script-src/style-src 'self' 'unsafe-inline'`, `connect-src 'self' ws: wss:`); `preview` y `deploy/*` siguen **estrictas** (sin `unsafe-inline`). Verificado: dev status 200, `tsc` OK, `eslint` OK, `vitest` 73/73. `'unsafe-inline'` queda **solo en dev**.
 
+**Segunda causa (mismo bug, navegador embebido):** aun con la CSP relajada, el dev server seguía enviando
+`X-Frame-Options: DENY` y `frame-ancestors 'none'`. El **Simple Browser de VS Code** (y cualquier previsualización en
+iframe) carga la página en un webview → esas cabeceras la dejan en blanco. **Fix:** en **dev** se omite `X-Frame-Options`
+y se quita `frame-ancestors 'none'` de la CSP (commit `9b89171`, fast-forward a `main`); `preview`/`deploy/*` conservan
+ambas protecciones. Verificado con Chrome headless: `#root` renderiza la app (navbar presente).
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
