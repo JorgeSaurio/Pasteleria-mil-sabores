@@ -173,6 +173,9 @@ Maven siguen sin analizar con herramienta dedicada (pendiente de proceso, no blo
 **Pendiente/decisiones:** #7 (JWT no revocable) y #21 (migraciones) siguen documentados como decisión de arquitectura;
 #24 (react-router v7) requiere migración planificada (breaking).
 
+**Cierre 2026-12-21 (fusionado):** backend **PR #32** (#30, #31) y front **PR #29** (docs dependencias) **mergeados** a `main`.
+Verificación post-merge en `main`: productos **33/33**, usuarios **30/30**, front **73/73**; **0 issues y 0 PRs abiertos** en ambos repos.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
