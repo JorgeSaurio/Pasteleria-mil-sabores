@@ -39,7 +39,8 @@ const cabecerasSeguridad = {
 // CSP SOLO para desarrollo. Vite inyecta un <script> inline (preamble de React Refresh) y sirve el CSS
 // como <style> inline; una CSP con script-src/style-src 'self' los bloquea y deja la app en pantalla
 // blanca ("@vitejs/plugin-react can't detect preamble"). Además el HMR usa un WebSocket (ws:).
-// Se relaja únicamente lo imprescindible en dev; preview/producción siguen estrictos.
+// frame-ancestors / X-Frame-Options se quitan SOLO en dev para que la página pueda verse embebida
+// (p. ej. el "Simple Browser" de VS Code o cualquier iframe de desarrollo); preview/producción siguen estrictos.
 const cspDesarrollo = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -51,10 +52,14 @@ const cspDesarrollo = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
 ].join('; ');
 
-const cabecerasDev = { ...cabecerasSeguridad, 'Content-Security-Policy': cspDesarrollo };
+// En dev no se envía X-Frame-Options (permite previsualizar en iframes) ni frame-ancestors 'none'.
+const cabecerasDev = {
+  ...cabecerasSeguridad,
+  'Content-Security-Policy': cspDesarrollo,
+};
+delete (cabecerasDev as Record<string, string>)['X-Frame-Options'];
 const cabecerasProd = cabecerasSeguridad;
 
 export default defineConfig({
