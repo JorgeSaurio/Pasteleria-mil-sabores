@@ -176,6 +176,12 @@ Maven siguen sin analizar con herramienta dedicada (pendiente de proceso, no blo
 **Cierre 2026-12-21 (fusionado):** backend **PR #32** (#30, #31) y front **PR #29** (docs dependencias) **mergeados** a `main`.
 Verificación post-merge en `main`: productos **33/33**, usuarios **30/30**, front **73/73**; **0 issues y 0 PRs abiertos** en ambos repos.
 
+### 2026-12-21 — Bug dev: pantalla blanca con `npm run dev` (regresión #23)
+**Síntoma:** `npm run dev` arranca pero el navegador queda en blanco; consola: `@vitejs/plugin-react can't detect preamble`.
+**Causa:** el endurecimiento de cabeceras (#23 / PR #26) aplicó la **CSP estricta también a `server` (dev)** en `vite.config.ts`.
+En dev Vite inyecta el preamble de React Refresh como `<script>` inline y el CSS como `<style>` inline, y el HMR usa WebSocket; `script-src/style-src 'self'` y `connect-src 'self'` los bloquean → el preamble no se ejecuta → React no monta → `#root` vacío.
+**Fix (PR front #30, mergeado):** se separan cabeceras de dev vs. preview/producción. `server` usa una CSP relajada solo en dev (`script-src/style-src 'self' 'unsafe-inline'`, `connect-src 'self' ws: wss:`); `preview` y `deploy/*` siguen **estrictas** (sin `unsafe-inline`). Verificado: dev status 200, `tsc` OK, `eslint` OK, `vitest` 73/73. `'unsafe-inline'` queda **solo en dev**.
+
 ## Cómo continuar (para el agente)
 1. Lee este archivo y el `README.md` de cada repo en vez de pedir que se reenvíe el contexto.
 2. Revisa el código directamente con herramientas de búsqueda/lectura.
