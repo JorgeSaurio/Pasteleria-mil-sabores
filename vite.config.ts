@@ -36,6 +36,27 @@ const cabecerasSeguridad = {
   'X-Frame-Options': 'DENY',
 };
 
+// CSP SOLO para desarrollo. Vite inyecta un <script> inline (preamble de React Refresh) y sirve el CSS
+// como <style> inline; una CSP con script-src/style-src 'self' los bloquea y deja la app en pantalla
+// blanca ("@vitejs/plugin-react can't detect preamble"). Además el HMR usa un WebSocket (ws:).
+// Se relaja únicamente lo imprescindible en dev; preview/producción siguen estrictos.
+const cspDesarrollo = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  'font-src https://fonts.gstatic.com',
+  `img-src 'self' ${IMAGENES} data:`,
+  "connect-src 'self' ws: wss:",
+  'frame-src https://www.youtube.com https://www.youtube-nocookie.com',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+const cabecerasDev = { ...cabecerasSeguridad, 'Content-Security-Policy': cspDesarrollo };
+const cabecerasProd = cabecerasSeguridad;
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -43,8 +64,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  server: { proxy, headers: cabecerasSeguridad },
-  preview: { proxy, headers: cabecerasSeguridad },
+  server: { proxy, headers: cabecerasDev },
+  preview: { proxy, headers: cabecerasProd },
   build: { sourcemap: false },
   // Las pruebas usan siempre datos locales (sin backend).
   test: {
