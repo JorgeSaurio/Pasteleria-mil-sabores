@@ -19,7 +19,7 @@ Se corrigieron automáticamente (sin romper nada, 65/65 tests OK):
 
 | Paquete | Sev. | Notas | Decisión |
 |---|---|---|---|
-| `react-router` / `react-router-dom` | Alta | El arreglo es `react-router-dom@7` (breaking; la app usa APIs de v6). Advisory: open-redirect en `<Link>`/`useNavigate`/`redirect()` y ReDoS en `matchPath`. | **No se sube ahora.** La app no navega a URLs externas controladas por el usuario y no usa SSR (el riesgo de open-redirect/SSR no aplica). Planificar migración a v7 con pruebas. |
+| `react-router` / `react-router-dom` | Alta | El arreglo es `react-router-dom@7` (breaking; la app usa APIs de v6). Advisories 2026: open-redirect en `<Link>`/`useNavigate`/`redirect()` (incluye bypass por backslash y tab) y **ReDoS (alta) en `matchPath`/`matchRoutes`**. Rango afectado `<7.18.3`. | **No se sube ahora.** La app no navega a URLs externas controladas por el usuario, no usa SSR y ya valida destinos con `rutaInternaSegura` (mitiga el open-redirect). El ReDoS requiere rutas/`matchPath` sobre entrada no confiable, no presente. Planificar migración a v7 con pruebas. |
 | `vitest` / `@vitest/mocker` | Moderada | Path traversal / code injection en el mock de pruebas. Arreglo = `vitest@5` (breaking). | Solo afecta a **pruebas** (no a producción). Evaluar subida en el próximo salto de toolchain. |
 | `eslint` / `@eslint/plugin-kit` / `typescript-eslint` / `minimatch` | Baja-Moderada | ReDoS en el linter / utilidades de desarrollo. | Solo **tooling de desarrollo**. Actualizar junto con la toolchain. |
 
